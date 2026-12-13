@@ -1,0 +1,126 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Volunteer Dashboard - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <span class="role-tag">
+            Volunteer
+        </span>
+
+        <h1>
+            Welcome, {{ current_user.name }}!
+        </h1>
+
+        <p>
+            Help deliver surplus food to people in need.
+        </p>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <h3>Assigned Pickups</h3>
+
+            <h2>{{ stats.assigned }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Active Deliveries</h3>
+
+            <h2>{{ stats.active }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Completed Deliveries</h3>
+
+            <h2>{{ stats.completed }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Meals Delivered</h3>
+
+            <h2>{{ stats.meals }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Volunteer Services</h2>
+
+        <div class="part4-actions">
+
+            <a href="{{ url_for(
+                'tracking.volunteer_deliveries'
+            ) }}">
+
+                🚚 My Assigned Deliveries
+
+            </a>
+
+            <a href="{{ url_for(
+                'tracking.location'
+            ) }}">
+
+                📍 Set My Location
+
+            </a>
+
+            <a href="{{ url_for(
+                'tracking.notifications'
+            ) }}">
+
+                🔔 Notifications
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>My Profile</h2>
+
+        <p>
+            <strong>Name:</strong>
+            {{ current_user.name }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ current_user.email }}
+        </p>
+
+        <p>
+            <strong>Phone:</strong>
+            {{ current_user.phone }}
+        </p>
+
+        <p>
+            <strong>Address:</strong>
+            {{ current_user.address }}
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+My Deliveries - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>🚚 My Deliveries</h1>
+
+        <p>
+            Collect surplus food and deliver it to NGOs.
+        </p>
+
+    </div>
+
+    {% for delivery in deliveries %}
+
+    <div class="dashboard-panel delivery-card">
+
+        <h2>
+            {{ delivery.donation.food_name }}
+        </h2>
+
+        <span class="delivery-status">
+
+            {{ delivery.status.replace('_', ' ').title() }}
+
+        </span>
+
+        <p>
+            Quantity:
+            {{ delivery.donation.quantity }} servings
+        </p>
+
+        <p>
+            Donor:
+            {{ delivery.donation.donor.name }}
+        </p>
+
+        <p>
+            Pickup:
+            {{ delivery.donation.pickup_address }}
+        </p>
+
+        <p>
+            NGO:
+            {{ delivery.ngo.name }}
+        </p>
+
+        <p>
+            Destination:
+            {{ delivery.ngo.address }}
+        </p>
+
+        <p>
+            Deadline:
+            {{ delivery.donation.expiry_time }}
+        </p>
+
+        <p>
+            Storage:
+            {{ delivery.donation.storage_condition }}
+        </p>
+
+        <a class="action-btn link-btn"
+           href="{{ url_for(
+            'tracking.track_delivery',
+            delivery_id=delivery.id
+           ) }}">
+
+            📍 Open GPS Tracking
+
+        </a>
+
+        {% if delivery.status in [
+            "assigned",
+            "picked_up",
+            "in_transit"
+        ] %}
+
+        <form method="POST"
+              action="{{ url_for(
+                'tracking.update_status',
+                delivery_id=delivery.id
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            {% if delivery.status == "assigned" %}
+
+            <button class="primary-btn"
+                    name="status"
+                    value="picked_up">
+
+                Confirm Food Pickup
+
+            </button>
+
+            {% elif delivery.status == "picked_up" %}
+
+            <button class="primary-btn"
+                    name="status"
+                    value="in_transit">
+
+                Start Delivery
+
+            </button>
+
+            {% elif delivery.status == "in_transit" %}
+
+            <button class="primary-btn"
+                    name="status"
+                    value="awaiting_confirmation">
+
+                Report Arrival at NGO
+
+            </button>
+
+            {% endif %}
+
+        </form>
+
+        {% elif delivery.status == "awaiting_confirmation" %}
+
+        <div class="alert alert-warning">
+
+            Waiting for NGO confirmation.
+
+        </div>
+
+        {% elif delivery.status == "delivered" %}
+
+        <div class="alert alert-success">
+
+            Delivery completed successfully!
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <h2>No deliveries assigned yet</h2>
+
+        <p>
+            Your assigned food deliveries will appear here.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

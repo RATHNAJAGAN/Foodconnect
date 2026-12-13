@@ -1,0 +1,8 @@
+venv/
+.env
+__pycache__/
+*.pyc
+static/uploads/
+*.sql
+*_backup.py
+*_backup.html

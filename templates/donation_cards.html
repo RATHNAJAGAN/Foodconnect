@@ -1,0 +1,516 @@
+<div class="donation-grid">
+
+    {% for food in donations %}
+
+    <article class="food-card">
+
+        <!-- FOOD IMAGE -->
+
+        {% if food.image %}
+
+            <img class="food-photo"
+                 src="{{ url_for('static',
+                 filename='uploads/' + food.image) }}"
+                 alt="{{ food.food_name }}">
+
+        {% else %}
+
+            <div class="food-placeholder">
+                🍲
+            </div>
+
+        {% endif %}
+
+        <div class="food-content">
+
+            <!-- FOOD NAME AND STATUS -->
+
+            <div class="food-heading">
+
+                <h2>{{ food.food_name }}</h2>
+
+                <span class="status status-{{ food.status }}">
+
+                    {{ food.status.replace('_', ' ') | title }}
+
+                </span>
+
+            </div>
+
+            <!-- FOOD TYPE -->
+
+            <span class="food-type">
+
+                {{ food.food_type }}
+
+            </span>
+
+            <!-- FOOD DESCRIPTION -->
+
+            <p>{{ food.description }}</p>
+
+            <!-- FOOD DETAILS -->
+
+            <div class="food-details">
+
+                <p>
+                    <strong>Servings:</strong>
+                    {{ food.quantity }}
+                </p>
+
+                <p>
+                    <strong>Prepared (IST):</strong>
+
+                    {{ food.preparation_time.strftime(
+                    '%d %b %Y, %I:%M %p') }}
+
+                </p>
+
+                <p>
+                    <strong>Collection deadline (IST):</strong>
+
+                    {{ food.expiry_time.strftime(
+                    '%d %b %Y, %I:%M %p') }}
+
+                </p>
+
+                <p>
+                    <strong>Storage:</strong>
+                    {{ food.storage_condition }}
+                </p>
+
+                <p>
+                    <strong>Allergens:</strong>
+                    {{ food.allergens }}
+                </p>
+
+                <p>
+                    <strong>Donor:</strong>
+                    {{ food.donor.name }}
+                </p>
+
+                <!-- PICKUP ADDRESS -->
+
+                {% if current_user.id == food.donor_id
+                   or current_user.id == food.ngo_id %}
+
+                    <p>
+                        <strong>Pickup:</strong>
+                        {{ food.pickup_address }}
+                    </p>
+
+                {% endif %}
+
+                <!-- ACCEPTED NGO -->
+
+                {% if food.ngo %}
+
+                    <p>
+                        <strong>Accepted by:</strong>
+                        {{ food.ngo.name }}
+                    </p>
+
+                {% endif %}
+
+                <!-- GPS LOCATION STATUS -->
+
+                {% if food.latitude is not none
+                   and food.longitude is not none %}
+
+                    <p>
+                        <strong>GPS Location:</strong>
+
+                        <span style="color: #16a34a;">
+                            ✓ Location Available
+                        </span>
+
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        <strong>GPS Location:</strong>
+
+                        <span style="color: #d97706;">
+                            Location Not Set
+                        </span>
+
+                    </p>
+
+                {% endif %}
+
+                <!-- VOLUNTEER DETAILS -->
+
+                {% if food.delivery
+                   and (
+                       current_user.id == food.donor_id
+                       or current_user.id == food.ngo_id
+                       or current_user.id == food.delivery.volunteer_id
+                       or current_user.role == "admin"
+                   ) %}
+
+                    <p>
+                        <strong>Assigned Volunteer:</strong>
+                        {{ food.delivery.volunteer.name }}
+                    </p>
+
+                    <p>
+                        <strong>Tracking ID:</strong>
+                        FC-{{ food.delivery.id }}
+                    </p>
+
+                    <p>
+                        <strong>Delivery Status:</strong>
+
+                        {{ food.delivery.status.replace(
+                            '_', ' ') | title }}
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =====================================
+                 DONOR ACTIONS
+            ====================================== -->
+
+            {% if current_user.role == "donor"
+               and food.donor_id == current_user.id %}
+
+
+                <!-- SET FOOD PICKUP LOCATION -->
+
+                {% if food.status == "available" %}
+
+                    <div class="part4-actions">
+
+                        <a class="action-btn link-btn"
+                           href="{{ url_for(
+                            'tracking.donation_location',
+                            donation_id=food.id
+                           ) }}">
+
+                            {% if food.latitude is not none
+                               and food.longitude is not none %}
+
+                                📍 Update Food Pickup Location
+
+                            {% else %}
+
+                                📍 Set Food Pickup Location
+
+                            {% endif %}
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- LIVE DELIVERY TRACKING -->
+
+                {% if food.delivery %}
+
+                    <div class="part4-actions">
+
+                        <a class="action-btn link-btn"
+                           href="{{ url_for(
+                            'tracking.track_delivery',
+                            delivery_id=food.delivery.id
+                           ) }}">
+
+                            🚚 Track Live Delivery
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- CANCEL DONATION -->
+
+                {% if food.status == "available" %}
+
+                    <form method="POST"
+                          action="{{ url_for(
+                          'donation.cancel_donation',
+                          donation_id=food.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="cancel-btn"
+                                onclick="return confirm(
+                                'Cancel this donation?')">
+
+                            Cancel Donation
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <!-- =====================================
+                 NGO ACCEPT DONATION
+            ====================================== -->
+
+            {% if current_user.role == "ngo"
+               and food.status == "available"
+               and current_user.is_verified %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                      'donation.accept_donation',
+                      donation_id=food.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label class="check-label">
+
+                        <input type="checkbox"
+                               name="safety_review"
+                               value="yes"
+                               required>
+
+                        I reviewed the food information and
+                        will verify suitability before collection.
+
+                    </label>
+
+                    <button type="submit"
+                            class="primary-btn">
+
+                        Accept Donation
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- =====================================
+                 NGO ACCEPTED DONATION ACTIONS
+            ====================================== -->
+
+            {% if current_user.role == "ngo"
+               and food.ngo_id == current_user.id %}
+
+                {% if food.status in [
+                    "accepted",
+                    "assigned",
+                    "picked_up",
+                    "in_transit",
+                    "awaiting_confirmation"
+                ] %}
+
+                    {% if now is defined
+                       and food.expiry_time <= now %}
+
+                        <div class="alert alert-danger">
+
+                            Collection deadline passed.
+                            Do not collect or distribute this food.
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="contact-box">
+
+                            <strong>Donor Contact:</strong>
+
+                            {{ food.donor.phone }}
+
+                        </p>
+
+                        {% if food.status == "accepted"
+                           and current_user.is_verified %}
+
+                            <div class="part4-actions">
+
+                                <a class="action-btn link-btn"
+                                   href="{{ url_for(
+                                    'tracking.manage_deliveries'
+                                   ) }}">
+
+                                    🚚 Assign Volunteer
+
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% endif %}
+
+
+                <!-- NGO LIVE DELIVERY TRACKING -->
+
+                {% if food.delivery %}
+
+                    <div class="part4-actions">
+
+                        <a class="action-btn link-btn"
+                           href="{{ url_for(
+                            'tracking.track_delivery',
+                            delivery_id=food.delivery.id
+                           ) }}">
+
+                            📍 Track Live Delivery
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- NGO DELIVERY CONFIRMATION -->
+
+                {% if food.status == "awaiting_confirmation"
+                   and current_user.is_verified
+                   and (
+                       now is not defined
+                       or food.expiry_time > now
+                   ) %}
+
+                    <div class="alert alert-warning">
+
+                        Volunteer has reported arrival.
+                        Please review and confirm food receipt.
+
+                    </div>
+
+                    <div class="part4-actions">
+
+                        <a class="action-btn link-btn"
+                           href="{{ url_for(
+                            'tracking.manage_deliveries'
+                           ) }}">
+
+                            ✓ Confirm Food Received
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <!-- =====================================
+                 DELIVERY STATUS MESSAGES
+            ====================================== -->
+
+            {% if food.status == "accepted" %}
+
+                <div class="alert alert-success">
+
+                    🤝 Food donation accepted by NGO.
+
+                </div>
+
+            {% elif food.status == "assigned" %}
+
+                <div class="alert alert-success">
+
+                    🚚 Volunteer assigned successfully.
+
+                </div>
+
+            {% elif food.status == "picked_up" %}
+
+                <div class="alert alert-success">
+
+                    📦 Food collected by the volunteer.
+
+                </div>
+
+            {% elif food.status == "in_transit" %}
+
+                <div class="alert alert-success">
+
+                    🚚 Food delivery is in progress.
+
+                </div>
+
+            {% elif food.status == "awaiting_confirmation" %}
+
+                <div class="alert alert-warning">
+
+                    ⏳ Waiting for NGO receipt confirmation.
+
+                </div>
+
+            {% elif food.status == "delivered" %}
+
+                <div class="alert alert-success">
+
+                    ✓ Food delivered successfully!
+
+                    <br>
+
+                    {{ food.quantity }} servings delivered
+                    to the NGO.
+
+                </div>
+
+            {% elif food.status == "expired" %}
+
+                <div class="alert alert-danger">
+
+                    ⚠ Collection deadline has expired.
+
+                </div>
+
+            {% elif food.status == "cancelled" %}
+
+                <div class="alert alert-warning">
+
+                    Donation has been cancelled.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    {% else %}
+
+        <!-- EMPTY DONATION LIST -->
+
+        <div class="empty-state">
+
+            <div>🍽️</div>
+
+            <h2>No Donations Found</h2>
+
+            <p>
+
+                Food donations will appear here when available.
+
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>

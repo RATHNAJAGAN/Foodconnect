@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Nearby Food - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>📍 Find Nearby Food</h1>
+
+        <p>
+            Discover surplus food near your NGO.
+        </p>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <form method="GET">
+
+            <div class="form-group">
+
+                <label>Search Radius</label>
+
+                <select name="radius">
+
+                    {% for km in [5, 10, 25, 50, 100] %}
+
+                    <option value="{{ km }}"
+                        {% if radius == km %}
+                        selected
+                        {% endif %}>
+
+                        {{ km }} KM
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button class="primary-btn">
+                Find Nearby Food
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="donation-grid">
+
+        {% for item in results %}
+
+        <div class="food-card">
+
+            {% if item.donation.image %}
+
+            <img class="food-photo"
+                 src="{{ url_for(
+                    'static',
+                    filename='uploads/' + item.donation.image
+                 ) }}">
+
+            {% endif %}
+
+            <div class="food-content">
+
+                <h2>
+                    {{ item.donation.food_name }}
+                </h2>
+
+                <p>
+                    {{ item.donation.food_type }}
+                </p>
+
+                <p>
+                    Servings:
+                    {{ item.donation.quantity }}
+                </p>
+
+                <p class="distance-label">
+
+                    📍 {{ item.distance }} KM away
+
+                </p>
+
+                <p>
+                    Deadline:
+                    {{ item.donation.expiry_time }}
+                </p>
+
+                <p>
+                    Storage:
+                    {{ item.donation.storage_condition }}
+                </p>
+
+                <p>
+                    Allergens:
+                    {{ item.donation.allergens }}
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for(
+                        'donation.accept_donation',
+                        donation_id=item.donation.id
+                      ) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label class="check-label">
+
+                        <input type="checkbox"
+                               name="safety_review"
+                               value="yes"
+                               required>
+
+                        I reviewed the food details
+                        and collection deadline.
+
+                    </label>
+
+                    <button class="primary-btn">
+
+                        Accept Food
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h2>No nearby food found</h2>
+
+            <p>
+                Increase your search radius or
+                check again later.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

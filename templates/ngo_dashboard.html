@@ -1,0 +1,174 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+NGO Dashboard - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>Welcome, {{ current_user.name }}!</h1>
+
+        <p>
+            Help surplus food reach communities in need.
+        </p>
+
+        <span class="role-tag">NGO / Organization</span>
+
+    </div>
+
+    {% if current_user.is_verified %}
+
+        <div class="alert alert-success">
+
+            Your organization is verified.
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-warning">
+
+            Your organization is pending admin verification.
+            You cannot accept food until verified.
+
+        </div>
+
+    {% endif %}
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>🍱</span>
+            <h2>{{ stats.available }}</h2>
+            <p>Available Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🤝</span>
+            <h2>{{ stats.accepted }}</h2>
+            <p>Accepted Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🚚</span>
+            <h2>{{ stats.received }}</h2>
+            <p>Received Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>❤️</span>
+            <h2>{{ stats.meals }}</h2>
+            <p>Servings Received</p>
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>NGO Actions</h2>
+
+        <div class="action-grid">
+
+            {% if current_user.is_verified %}
+
+                <a class="link-btn"
+                   href="{{ url_for(
+                   'donation.available_food') }}">
+
+                    🍲 Find Available Food
+
+                </a>
+
+            {% else %}
+
+                <button class="action-btn" disabled>
+
+                    Awaiting Verification
+
+                </button>
+
+            {% endif %}
+
+            <a class="link-btn"
+               href="{{ url_for(
+               'donation.accepted_donations') }}">
+
+                📋 Accepted Donations
+
+            </a>
+
+            <button class="action-btn" disabled>
+
+                🚚 Assign Volunteer
+
+            </button>
+
+        </div>
+
+        <p class="coming-soon">
+
+            Volunteer assignment will be implemented in Part 4.
+
+        </p>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Organization Profile</h2>
+
+        <p>Name: {{ current_user.name }}</p>
+
+        <p>Email: {{ current_user.email }}</p>
+
+        <p>Phone: {{ current_user.phone }}</p>
+
+        <p>Address: {{ current_user.address }}</p>
+
+    </div>
+
+</div>
+<div class="dashboard-panel">
+
+    <h2>Smart Food Redistribution</h2>
+
+    <div class="part4-actions">
+
+        <a href="{{ url_for('tracking.location') }}">
+
+            📍 Set NGO Location
+
+        </a>
+
+        {% if current_user.is_verified %}
+
+        <a href="{{ url_for('tracking.nearby_food') }}">
+
+            🔎 Find Nearby Food
+
+        </a>
+
+        <a href="{{ url_for('tracking.manage_deliveries') }}">
+
+            🚚 Assign Volunteer and Manage Deliveries
+
+        </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('tracking.notifications') }}">
+
+            🔔 Notifications
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,195 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+GPS Location - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>📍 GPS Location</h1>
+
+        <p>
+            {% if donation %}
+                Set pickup location for {{ donation.food_name }}
+            {% else %}
+                Save your current location
+            {% endif %}
+        </p>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <button class="primary-btn"
+                type="button"
+                onclick="getLocation()">
+
+            Detect My Current Location
+
+        </button>
+
+        <p id="locationMessage"></p>
+
+        <div id="locationMap"
+             class="tracking-map"></div>
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+
+                <label>Latitude</label>
+
+                <input type="number"
+                       step="any"
+                       id="latitude"
+                       name="latitude"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Longitude</label>
+
+                <input type="number"
+                       step="any"
+                       id="longitude"
+                       name="longitude"
+                       required>
+
+            </div>
+
+            <p>
+                You can also click the map to select
+                the correct location manually.
+            </p>
+
+            <button type="submit"
+                    class="primary-btn">
+
+                Save Location
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map("locationMap").setView(
+    [17.3850, 78.4867],
+    12
+);
+
+L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+    }
+).addTo(map);
+
+let marker = null;
+
+function setLocation(lat, lng) {
+
+    document.getElementById("latitude").value = lat;
+
+    document.getElementById("longitude").value = lng;
+
+    if (marker) {
+
+        marker.setLatLng([lat, lng]);
+
+    } else {
+
+        marker = L.marker(
+            [lat, lng]
+        ).addTo(map);
+
+    }
+
+    marker.bindPopup("Selected Location");
+
+    map.setView([lat, lng], 15);
+
+}
+
+map.on("click", function(event) {
+
+    setLocation(
+        event.latlng.lat,
+        event.latlng.lng
+    );
+
+});
+
+function getLocation() {
+
+    const message = document.getElementById(
+        "locationMessage"
+    );
+
+    if (!navigator.geolocation) {
+
+        message.textContent =
+            "Geolocation is not supported.";
+
+        return;
+
+    }
+
+    message.textContent =
+        "Detecting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            setLocation(
+                position.coords.latitude,
+                position.coords.longitude
+            );
+
+            message.textContent =
+                "Location detected successfully.";
+
+        },
+
+        function(error) {
+
+            message.textContent =
+                error.message +
+                ". You can select a location on the map.";
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+
+    );
+
+}
+
+</script>
+
+{% endblock %}

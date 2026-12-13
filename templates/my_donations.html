@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+My Donations - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>My Food Donations</h1>
+
+        <p>
+            View your donations and track their status.
+        </p>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a class="link-btn"
+           href="{{ url_for('donation.donate_food') }}">
+
+            + New Donation
+
+        </a>
+
+        <a class="back-link"
+           href="{{ url_for('donor_dashboard') }}">
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    {% include "donation_cards.html" %}
+
+</div>
+
+{% endblock %}

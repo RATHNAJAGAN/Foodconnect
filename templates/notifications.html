@@ -1,0 +1,79 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Notifications - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>🔔 Notifications</h1>
+
+        <p>
+            Stay updated with food delivery activities.
+        </p>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for(
+            'tracking.mark_notifications_read'
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button class="primary-btn">
+
+            Mark All as Read
+
+        </button>
+
+    </form>
+
+    {% for notification in notifications %}
+
+    <div class="notification-card
+        {% if not notification.is_read %}
+        unread
+        {% endif %}">
+
+        <h3>🔔 FoodConnect Update</h3>
+
+        <p>{{ notification.message }}</p>
+
+        <small>
+
+            {{ notification.created_at }}
+            UTC
+
+        </small>
+
+        {% if not notification.is_read %}
+
+        <span class="new-label">
+            New
+        </span>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <h2>No notifications yet</h2>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

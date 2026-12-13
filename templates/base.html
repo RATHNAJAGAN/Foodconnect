@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}FoodConnect{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+     <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/donation.css') }}">     
+<link rel="stylesheet"
+      href="{{ url_for(
+        'static',
+        filename='css/tracking.css'
+      ) }}">
+</head>
+
+<body>
+
+    <nav>
+
+        <a class="logo"
+           href="{{ url_for('home') }}">
+            FoodConnect
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">
+                Home
+            </a>
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+<a href="{{ url_for('tracking.notifications') }}">
+    🔔 Notifications
+</a>
+                <form method="POST"
+                      action="{{ url_for('logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="logout-btn"
+                            type="submit">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+    <main class="page-content">
+
+        {% with messages =
+            get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer>
+
+        <p>FoodConnect | Save Food. Share Hope.</p>
+
+        <p>B.Tech Project Based Learning</p>
+
+    </footer>
+{% if current_user.is_authenticated %}
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script>
+
+const notificationSocket = io();
+
+notificationSocket.on(
+    "notification",
+    function(data) {
+
+        const toast = document.createElement(
+            "div"
+        );
+
+        toast.className = "live-toast";
+
+        toast.textContent =
+            "🔔 " + data.message;
+
+        document.body.appendChild(toast);
+
+        setTimeout(function() {
+
+            toast.remove();
+
+        }, 6000);
+
+    }
+);
+
+</script>
+
+{% endif %}
+</body>
+</html>

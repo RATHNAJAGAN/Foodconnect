@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Manage Deliveries - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>🚚 Delivery Management</h1>
+
+        <p>
+            Assign volunteers and manage food deliveries.
+        </p>
+
+    </div>
+
+    {% for donation in donations %}
+
+    <div class="dashboard-panel delivery-card">
+
+        <h2>{{ donation.food_name }}</h2>
+
+        <p>
+            Servings: {{ donation.quantity }}
+        </p>
+
+        <p>
+            Donor: {{ donation.donor.name }}
+        </p>
+
+        <p>
+            Pickup: {{ donation.pickup_address }}
+        </p>
+
+        <p>
+            Deadline: {{ donation.expiry_time }}
+        </p>
+
+        <span class="delivery-status">
+
+            {{ donation.status.replace('_', ' ').title() }}
+
+        </span>
+
+        {% if donation.status == "accepted"
+              and donation.expiry_time > now
+              and not donation.delivery %}
+
+        <form method="POST"
+              action="{{ url_for(
+                'tracking.assign_volunteer',
+                donation_id=donation.id
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+
+                <label>Select Volunteer</label>
+
+                <select name="volunteer_id" required>
+
+                    <option value="">
+                        Choose Volunteer
+                    </option>
+
+                    {% for volunteer in volunteers %}
+
+                    <option value="{{ volunteer.id }}">
+
+                        {{ volunteer.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button class="primary-btn">
+
+                Assign Volunteer
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+        {% if donation.delivery %}
+
+        <p>
+
+            Volunteer:
+            {{ donation.delivery.volunteer.name }}
+
+        </p>
+
+        <a class="action-btn link-btn"
+           href="{{ url_for(
+            'tracking.track_delivery',
+            delivery_id=donation.delivery.id
+           ) }}">
+
+            📍 Track Delivery
+
+        </a>
+
+        {% if donation.delivery.status
+              == "awaiting_confirmation" %}
+
+        <form method="POST"
+              action="{{ url_for(
+                'tracking.confirm_delivery',
+                delivery_id=donation.delivery.id
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label class="check-label">
+
+                <input type="checkbox"
+                       name="received"
+                       value="yes"
+                       required>
+
+                Food received and checked for
+                suitability before distribution.
+
+            </label>
+
+            <button class="primary-btn">
+
+                Confirm Food Received
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+        {% endif %}
+
+        {% if donation.expiry_time <= now
+              and donation.status != "delivered" %}
+
+        <div class="alert alert-danger">
+
+            Food deadline has passed.
+            Contact the donor or administrator.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <h2>No accepted donations</h2>
+
+        <a href="{{ url_for(
+            'donation.available_food'
+        ) }}">
+
+            Find Available Food
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

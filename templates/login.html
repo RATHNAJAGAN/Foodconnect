@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Login - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    <div class="auth-card role-login-card">
+
+        <div class="login-icon">🌱</div>
+
+        <h1>Welcome Back!</h1>
+
+        <p class="subtitle">
+            Login to your FoodConnect account
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('login') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <!-- Role Selection -->
+
+            <div class="form-group">
+
+                <label>Select Your Login Role</label>
+
+                <div class="login-role-grid">
+
+                    <label class="login-role-option">
+
+                        <input type="radio"
+                               name="role"
+                               value="donor"
+                               required
+                               {% if request.form.get('role') == 'donor' %}
+                               checked
+                               {% endif %}>
+
+                        <div class="login-role-box">
+
+                            <span class="login-role-icon">
+                                🍲
+                            </span>
+
+                            <strong>Food Donor</strong>
+
+                            <small>Restaurant / Individual</small>
+
+                        </div>
+
+                    </label>
+
+                    <label class="login-role-option">
+
+                        <input type="radio"
+                               name="role"
+                               value="ngo"
+                               required
+                               {% if request.form.get('role') == 'ngo' %}
+                               checked
+                               {% endif %}>
+
+                        <div class="login-role-box">
+
+                            <span class="login-role-icon">
+                                🤝
+                            </span>
+
+                            <strong>NGO</strong>
+
+                            <small>Receive Food</small>
+
+                        </div>
+
+                    </label>
+
+                    <label class="login-role-option">
+
+                        <input type="radio"
+                               name="role"
+                               value="volunteer"
+                               required
+                               {% if request.form.get('role') == 'volunteer' %}
+                               checked
+                               {% endif %}>
+
+                        <div class="login-role-box">
+
+                            <span class="login-role-icon">
+                                🚚
+                            </span>
+
+                            <strong>Volunteer</strong>
+
+                            <small>Collect and Deliver</small>
+
+                        </div>
+
+                    </label>
+
+                    <label class="login-role-option">
+
+                        <input type="radio"
+                               name="role"
+                               value="admin"
+                               required
+                               {% if request.form.get('role') == 'admin' %}
+                               checked
+                               {% endif %}>
+
+                        <div class="login-role-box">
+
+                            <span class="login-role-icon">
+                                🛡️
+                            </span>
+
+                            <strong>Admin</strong>
+
+                            <small>Manage Platform</small>
+
+                        </div>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- Email Address -->
+
+            <div class="form-group">
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       value="{{ request.form.get('email', '') }}"
+                       maxlength="150"
+                       autocomplete="email"
+                       required>
+
+            </div>
+
+            <!-- Password -->
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Enter your password"
+                           maxlength="128"
+                           autocomplete="current-password"
+                           required>
+
+                    <button type="button"
+                            class="password-toggle"
+                            id="togglePassword">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Login Button -->
+
+            <button type="submit"
+                    class="primary-btn"
+                    id="loginButton">
+
+                Login
+
+            </button>
+
+        </form>
+
+        <p class="auth-link">
+
+            Don't have an account?
+
+            <a href="{{ url_for('register') }}">
+                Register Here
+            </a>
+
+        </p>
+
+        <p class="auth-link">
+
+            <a href="{{ url_for('home') }}">
+                ← Back to Home
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const roleInputs = document.querySelectorAll(
+    'input[name="role"]'
+);
+
+const loginButton = document.getElementById(
+    "loginButton"
+);
+
+const roleNames = {
+    donor: "Food Donor",
+    ngo: "NGO",
+    volunteer: "Volunteer",
+    admin: "Administrator"
+};
+
+function updateLoginButton() {
+
+    const selected = document.querySelector(
+        'input[name="role"]:checked'
+    );
+
+    loginButton.textContent = selected
+        ? "Login as " + roleNames[selected.value]
+        : "Login";
+
+}
+
+roleInputs.forEach(function(input) {
+
+    input.addEventListener(
+        "change",
+        updateLoginButton
+    );
+
+});
+
+updateLoginButton();
+
+
+const password = document.getElementById(
+    "password"
+);
+
+const togglePassword = document.getElementById(
+    "togglePassword"
+);
+
+togglePassword.addEventListener("click", function() {
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        this.textContent = "Hide";
+
+    } else {
+
+        password.type = "password";
+        this.textContent = "Show";
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,250 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Donate Food - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="donation-form-container">
+
+    <div class="donation-form">
+
+        <h1>🍲 Donate Surplus Food</h1>
+
+        <p class="subtitle">
+            Share your surplus food and help reduce waste.
+        </p>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+
+                <label>Food Name</label>
+
+                <input type="text"
+                       name="food_name"
+                       maxlength="150"
+                       placeholder="Example: Vegetable Biryani"
+                       required>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label>Food Type</label>
+
+                    <select name="food_type" required>
+
+                        <option value="">Select food type</option>
+
+                        <option value="Vegetarian">
+                            Vegetarian
+                        </option>
+
+                        <option value="Non-Vegetarian">
+                            Non-Vegetarian
+                        </option>
+
+                        <option value="Vegan">
+                            Vegan
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Number of Servings</label>
+
+                    <input type="number"
+                           name="quantity"
+                           min="1"
+                           max="100000"
+                           placeholder="Example: 25"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Food Description</label>
+
+                <textarea name="description"
+                          rows="4"
+                          maxlength="2000"
+                          placeholder="Describe the food and packaging"
+                          required></textarea>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label>Preparation Time (IST)</label>
+
+                    <input type="datetime-local"
+                           name="preparation_time"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Safe Collection Deadline (IST)</label>
+
+                    <input type="datetime-local"
+                           name="expiry_time"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Storage Conditions</label>
+
+                <input type="text"
+                       name="storage_condition"
+                       maxlength="150"
+                       placeholder="Describe storage and temperature"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Allergen Information</label>
+
+                <input type="text"
+                       name="allergens"
+                       maxlength="255"
+                       placeholder="Milk, nuts, wheat, unknown, etc."
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Pickup Address</label>
+
+                <textarea name="pickup_address"
+                          maxlength="255"
+                          rows="3"
+                          required>{{ current_user.address }}</textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Food Photograph (Optional)</label>
+
+                <input type="file"
+                       name="image"
+                       id="foodImage"
+                       accept="image/jpeg,image/png,image/webp">
+
+                <small>
+                    JPG, PNG or WEBP. Maximum request size: 5 MB.
+                </small>
+
+                <img id="imagePreview"
+                     class="image-preview"
+                     alt="Food preview"
+                     hidden>
+
+            </div>
+
+            <div class="safety-box">
+
+                <h3>Food Safety Declaration</h3>
+
+                <p>
+                    Only donate suitable, safely handled food.
+                    Do not donate spoiled food or food with
+                    uncertain storage history.
+                </p>
+
+                <label class="check-label">
+
+                    <input type="checkbox"
+                           name="safety_confirm"
+                           value="yes"
+                           required>
+
+                    I confirm that the information is accurate
+                    and the food has been handled safely.
+
+                </label>
+
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Submit Food Donation
+            </button>
+
+        </form>
+
+        <a class="back-link"
+           href="{{ url_for('donor_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+const imageInput = document.getElementById("foodImage");
+const preview = document.getElementById("imagePreview");
+
+let previewUrl = null;
+
+imageInput.addEventListener("change", function () {
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    const file = this.files[0];
+
+    if (!file) {
+        preview.hidden = true;
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        alert("Please select an image smaller than 5 MB.");
+
+        this.value = "";
+        preview.hidden = true;
+
+        return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    preview.src = previewUrl;
+    preview.hidden = false;
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,165 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Admin Dashboard - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>Admin Dashboard</h1>
+
+        <p>
+            Welcome, {{ current_user.name }}.
+            Manage FoodConnect users.
+        </p>
+
+        <span class="role-tag">Administrator</span>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>👥</span>
+            <h2>{{ stats.total }}</h2>
+            <p>Total Users</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🍲</span>
+            <h2>{{ stats.donors }}</h2>
+            <p>Donors</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🤝</span>
+            <h2>{{ stats.ngos }}</h2>
+            <p>NGOs</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🚚</span>
+            <h2>{{ stats.volunteers }}</h2>
+            <p>Volunteers</p>
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Registered Users</h2>
+
+        <div class="table-wrapper">
+
+            <table class="user-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Address</th>
+                        <th>Verification</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+
+                        <td>{{ user.id }}</td>
+
+                        <td>{{ user.name }}</td>
+
+                        <td>{{ user.email }}</td>
+
+                        <td>{{ user.phone }}</td>
+
+                        <td>{{ user.role | title }}</td>
+
+                        <td>{{ user.address }}</td>
+
+                        <td>
+
+                            {% if user.is_verified %}
+
+                                <span class="verified">
+                                    Verified
+                                </span>
+
+                            {% elif user.role == "ngo" %}
+
+                                <span class="pending">
+                                    Pending
+                                </span>
+
+                            {% else %}
+
+                                Not Required
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if user.role == "ngo"
+                               and not user.is_verified %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                      'donation.verify_ngo',
+                                      user_id=user.id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="verify-btn"
+                                            onclick="return confirm(
+                                            'Confirm NGO verification?')">
+
+                                        Verify NGO
+
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

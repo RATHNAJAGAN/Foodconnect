@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Available Food - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>Available Food Donations</h1>
+
+        <p>
+            Find surplus food and accept suitable donations.
+        </p>
+
+    </div>
+
+    <div class="filter-panel">
+
+        <form method="GET">
+
+            <label>Filter by Food Type</label>
+
+            <select name="food_type">
+
+                <option value="">
+                    All Food Types
+                </option>
+
+                {% for type in [
+                    "Vegetarian",
+                    "Non-Vegetarian",
+                    "Vegan"
+                ] %}
+
+                    <option value="{{ type }}"
+                        {% if food_type == type %}
+                            selected
+                        {% endif %}>
+
+                        {{ type }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="link-btn">
+                Apply Filter
+            </button>
+
+        </form>
+
+    </div>
+
+    {% include "donation_cards.html" %}
+
+    <a class="back-link"
+       href="{{ url_for('ngo_dashboard') }}">
+
+        Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

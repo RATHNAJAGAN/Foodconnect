@@ -1,0 +1,171 @@
+
+/* ======================================
+   FOODCONNECT PART 4
+====================================== */
+
+.tracking-map {
+    width: 100%;
+    height: 450px;
+    border-radius: 15px;
+    border: 1px solid #d1d5db;
+    margin: 20px 0;
+    z-index: 1;
+}
+
+.delivery-card {
+    border-left: 5px solid #16a34a;
+    margin-bottom: 25px;
+}
+
+.delivery-card h2 {
+    color: #166534;
+    margin-bottom: 15px;
+}
+
+.delivery-card p {
+    color: #475569;
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.delivery-card form {
+    margin-top: 20px;
+}
+
+.delivery-status {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.distance-label {
+    display: inline-block;
+    color: #166534;
+    background: #dcfce7;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.notification-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 18px 0;
+    position: relative;
+}
+
+.notification-card.unread {
+    background: #f0fdf4;
+    border-left: 5px solid #16a34a;
+}
+
+.notification-card h3 {
+    color: #166534;
+    margin-bottom: 10px;
+}
+
+.notification-card small {
+    color: #64748b;
+}
+
+.new-label {
+    display: inline-block;
+    background: #16a34a;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+#gpsMessage,
+#locationMessage {
+    background: #f0fdf4;
+    color: #166534;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-weight: 500;
+}
+
+.live-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    max-width: 320px;
+    background: #166534;
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px #0002;
+    z-index: 9999;
+}
+
+.part4-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.part4-actions a {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.part4-actions a:hover {
+    background: #dcfce7;
+}
+
+@media (max-width: 600px) {
+
+    .tracking-map {
+        height: 350px;
+    }
+
+    .part4-actions {
+        flex-direction: column;
+    }
+
+    .part4-actions a {
+        text-align: center;
+    }
+
+}
+.status-assigned {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.status-picked_up {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-in_transit {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-awaiting_confirmation {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-delivered {
+    background: #dcfce7;
+    color: #166534;
+}

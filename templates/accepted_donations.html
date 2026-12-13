@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Accepted Donations - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>Accepted Food Donations</h1>
+
+        <p>
+            Manage your reserved food donations.
+        </p>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a class="link-btn"
+           href="{{ url_for('donation.available_food') }}">
+
+            Find More Food
+
+        </a>
+
+        <a class="back-link"
+           href="{{ url_for('ngo_dashboard') }}">
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    {% include "donation_cards.html" %}
+
+</div>
+
+{% endblock %}

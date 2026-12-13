@@ -1,0 +1,427 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Live Tracking - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>📍 Live Delivery Tracking</h1>
+
+        <p>
+            Tracking ID: FC-{{ delivery.id }}
+        </p>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <h3>Food</h3>
+
+            <p>{{ delivery.donation.food_name }}</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Servings</h3>
+
+            <h2>{{ delivery.donation.quantity }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Volunteer</h3>
+
+            <p>{{ delivery.volunteer.name }}</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Status</h3>
+
+            <p id="deliveryStatus">
+
+                {{ delivery.status.replace('_', ' ').title() }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <div id="trackingMap"
+             class="tracking-map"></div>
+
+        <p id="gpsMessage">
+            Waiting for location updates...
+        </p>
+
+        {% if current_user.role == "volunteer"
+              and current_user.id == delivery.volunteer_id
+              and delivery.status in [
+                  "assigned",
+                  "picked_up",
+                  "in_transit"
+              ] %}
+
+        <button class="primary-btn"
+                type="button"
+                onclick="startTracking()">
+
+            Start Live GPS Sharing
+
+        </button>
+
+        <button class="cancel-btn"
+                type="button"
+                onclick="stopTracking()">
+
+            Stop GPS Sharing
+
+        </button>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Delivery Information</h2>
+
+        <p>
+            <strong>Pickup:</strong>
+            {{ delivery.donation.pickup_address }}
+        </p>
+
+        <p>
+            <strong>Destination:</strong>
+            {{ delivery.ngo.address }}
+        </p>
+
+        <p>
+            <strong>Deadline:</strong>
+            {{ delivery.donation.expiry_time }}
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('dashboard') }}"
+       class="back-link">
+
+        Back to Dashboard
+
+    </a>
+
+</div>
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script>
+
+const deliveryId = {{ delivery.id }};
+
+const pickup = [
+    {{ delivery.donation.latitude | tojson }},
+    {{ delivery.donation.longitude | tojson }}
+];
+
+const destination = [
+    {{ delivery.ngo.latitude | tojson }},
+    {{ delivery.ngo.longitude | tojson }}
+];
+
+const initialLocation = [
+    {{ delivery.current_latitude | tojson }},
+    {{ delivery.current_longitude | tojson }}
+];
+
+const map = L.map("trackingMap").setView(
+    [17.3850, 78.4867],
+    12
+);
+
+L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+    }
+).addTo(map);
+
+const points = [];
+
+function validPoint(point) {
+
+    return point.every(
+        value => typeof value === "number"
+        && Number.isFinite(value)
+    );
+
+}
+
+if (validPoint(pickup)) {
+
+    L.marker(pickup)
+        .addTo(map)
+        .bindPopup("Food Pickup Location");
+
+    points.push(pickup);
+
+}
+
+if (validPoint(destination)) {
+
+    L.marker(destination)
+        .addTo(map)
+        .bindPopup("NGO Destination");
+
+    points.push(destination);
+
+}
+
+if (points.length > 0) {
+
+    map.fitBounds(
+        L.latLngBounds(points),
+        {
+            padding: [40, 40],
+            maxZoom: 15
+        }
+    );
+
+}
+
+if (points.length === 2) {
+
+    L.polyline(
+        points,
+        {
+            color: "#16a34a",
+            weight: 4,
+            dashArray: "8 8"
+        }
+    ).addTo(map);
+
+}
+
+let volunteerMarker = null;
+
+let watchId = null;
+
+let lastSent = 0;
+
+let currentStatus = {{ delivery.status | tojson }};
+
+const message = document.getElementById(
+    "gpsMessage"
+);
+
+const socket = io();
+
+function updateMarker(lat, lng) {
+
+    const position = [lat, lng];
+
+    if (!validPoint(position)) return;
+
+    if (volunteerMarker) {
+
+        volunteerMarker.setLatLng(position);
+
+    } else {
+
+        volunteerMarker = L.circleMarker(
+            position,
+            {
+                radius: 10,
+                color: "#ffffff",
+                weight: 3,
+                fillColor: "#2563eb",
+                fillOpacity: 1
+            }
+        ).addTo(map);
+
+        volunteerMarker.bindPopup(
+            "Volunteer Location"
+        );
+
+    }
+
+    map.panTo(position);
+
+}
+
+if (validPoint(initialLocation)) {
+
+    updateMarker(
+        initialLocation[0],
+        initialLocation[1]
+    );
+
+}
+
+socket.on("connect", function() {
+
+    socket.emit(
+        "join_delivery",
+        {
+            delivery_id: deliveryId
+        }
+    );
+
+    message.textContent =
+        "Tracking server connected.";
+
+});
+
+socket.on("disconnect", function() {
+
+    message.textContent =
+        "Connection lost. Reconnecting...";
+
+});
+
+socket.on("location_update", function(data) {
+
+    updateMarker(
+        data.latitude,
+        data.longitude
+    );
+
+    message.textContent =
+        "Latest location received at "
+        + new Date().toLocaleTimeString();
+
+});
+
+socket.on("delivery_status", function(data) {
+
+    currentStatus = data.status;
+
+    document.getElementById(
+        "deliveryStatus"
+    ).textContent = data.status.replaceAll(
+        "_", " "
+    ).toUpperCase();
+
+    if ([
+        "delivered",
+        "awaiting_confirmation",
+        "cancelled"
+    ].includes(data.status)) {
+
+        stopTracking();
+
+    }
+
+});
+
+function startTracking() {
+
+    if (watchId !== null) return;
+
+    if (![
+        "assigned",
+        "picked_up",
+        "in_transit"
+    ].includes(currentStatus)) {
+
+        message.textContent =
+            "Location sharing is not available.";
+
+        return;
+
+    }
+
+    if (!navigator.geolocation) {
+
+        message.textContent =
+            "GPS is not supported by your browser.";
+
+        return;
+
+    }
+
+    watchId = navigator.geolocation.watchPosition(
+
+        function(position) {
+
+            const now = Date.now();
+
+            if (now - lastSent < 5000) return;
+
+            if (!socket.connected) return;
+
+            lastSent = now;
+
+            socket.emit(
+                "update_location",
+                {
+                    delivery_id: deliveryId,
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                }
+            );
+
+        },
+
+        function(error) {
+
+            message.textContent =
+                "GPS Error: " + error.message;
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            maximumAge: 5000,
+            timeout: 15000
+        }
+
+    );
+
+    message.textContent =
+        "GPS sharing requested. Allow location access.";
+
+}
+
+function stopTracking() {
+
+    if (watchId !== null) {
+
+        navigator.geolocation.clearWatch(watchId);
+
+        watchId = null;
+
+    }
+
+    message.textContent =
+        "Local GPS sharing stopped or delivery completed.";
+
+}
+
+window.addEventListener(
+    "pagehide",
+    stopTracking
+);
+
+</script>
+
+{% endblock %}

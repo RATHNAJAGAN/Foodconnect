@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Donor Dashboard - FoodConnect
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="welcome-banner">
+
+        <h1>Welcome, {{ current_user.name }}!</h1>
+
+        <p>
+            Together we can reduce food waste.
+        </p>
+
+        <span class="role-tag">Food Donor</span>
+
+    </div>
+    <div class="dashboard-panel">
+
+    <h2>Location and Delivery Services</h2>
+
+    <div class="part4-actions">
+
+        <a href="{{ url_for('tracking.location') }}">
+
+            📍 Set My Location
+
+        </a>
+
+        <a href="{{ url_for('donation.my_donations') }}">
+
+            🚚 Track My Donations
+
+        </a>
+
+        <a href="{{ url_for('tracking.notifications') }}">
+
+            🔔 Notifications
+
+        </a>
+
+    </div>
+
+</div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>🍲</span>
+            <h2>{{ stats.total }}</h2>
+            <p>Total Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>📦</span>
+            <h2>{{ stats.active }}</h2>
+            <p>Available Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🤝</span>
+            <h2>{{ stats.accepted }}</h2>
+            <p>Accepted Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>✅</span>
+            <h2>{{ stats.completed }}</h2>
+            <p>Completed Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>❤️</span>
+            <h2>{{ stats.meals }}</h2>
+            <p>Servings Delivered</p>
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Donor Actions</h2>
+
+        <div class="action-grid">
+
+            <a class="link-btn"
+               href="{{ url_for('donation.donate_food') }}">
+
+                🍲 Donate Food
+
+            </a>
+
+            <a class="link-btn"
+               href="{{ url_for('donation.my_donations') }}">
+
+                📋 My Donations
+
+            </a>
+
+            <button class="action-btn" disabled>
+
+                📍 Live Delivery Tracking
+
+            </button>
+
+        </div>
+
+        <p class="coming-soon">
+            Live delivery tracking will be added in Part 4.
+        </p>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>My Profile</h2>
+
+        <p>Name: {{ current_user.name }}</p>
+
+        <p>Email: {{ current_user.email }}</p>
+
+        <p>Phone: {{ current_user.phone }}</p>
+
+        <p>Address: {{ current_user.address }}</p>
+
+    </div>
+
+</div>
+
+{% endblock %}
